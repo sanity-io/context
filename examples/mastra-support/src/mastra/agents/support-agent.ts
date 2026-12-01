@@ -7,7 +7,12 @@ const token = process.env.SANITY_ORGANIZATION_TOKEN
 if (!mcpUrl || !token) {
   throw new Error('Set SANITY_CONTEXT_MCP_URL and SANITY_ORGANIZATION_TOKEN in .env')
 }
-const headers = {Authorization: `Bearer ${token}`}
+// The User-Agent tells Sanity which template the requests come from, so it can
+// measure template usage. It carries no personal or content data.
+const headers = {
+  'Authorization': `Bearer ${token}`,
+  'User-Agent': 'sanity-context-mastra-support/1.0.0',
+}
 
 // Connects to your Sanity Context MCP endpoint. The endpoint decides what the agent can see:
 // one or more Knowledge Bases, or a Sanity dataset. The tools come from the endpoint, so the
