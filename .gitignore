@@ -110,6 +110,7 @@ web_modules/
 
 yarn.lock
 package-lock.json
+!examples/mastra-support/package-lock.json
 
 *.iml
 .idea/
