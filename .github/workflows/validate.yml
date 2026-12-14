@@ -60,3 +60,36 @@ jobs:
 
       - name: Build
         run: pnpm --filter @sanity/context-eve build
+
+  build-eve-support:
+    timeout-minutes: 15
+    # The eve-support example is a standalone Vercel template with its own
+    # npm lockfile, so it installs and builds on its own.
+    name: Build eve-support example
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/eve-support
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: "npm"
+          cache-dependency-path: examples/eve-support/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # The extension validates its config at build time. Placeholders are
+      # enough: the build doesn't connect to Sanity Context.
+      - name: Build
+        run: npm run build
+        env:
+          SANITY_CONTEXT_MCP_URL: https://example.invalid/mcp
+          SANITY_ORGANIZATION_TOKEN: ci-placeholder

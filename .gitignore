@@ -110,6 +110,7 @@ web_modules/
 
 yarn.lock
 package-lock.json
+!examples/eve-support/package-lock.json
 
 *.iml
 .idea/
