@@ -1,4 +1,5 @@
 /pnpm-lock.yaml
+examples/mastra-support/package-lock.json
 .next
 next-env.d.ts
 skills/*/references/
