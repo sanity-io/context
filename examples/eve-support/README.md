@@ -13,7 +13,7 @@ Deploy copies this example into a new repo, asks for your Context endpoint URL a
 ## Why Sanity Context
 
 - **Better-performing context.** Agents get accurate facts your team has verified. Your sources are organized ahead of time, so the agent goes straight to the right answer and reads only what it needs.
-- **The easiest way to manage agent performance.** The people who own the knowledge, voice and tone (support, docs and marketing teams) manage what agents know and do, without touching code. Developers own the agent. With [Insights](https://www.sanity.io/docs/context/insights), you can see what agents were asked, how well they answered, and where your content fell short.
+- **The easiest way to manage agent performance.** The people who own the knowledge, voice and tone (support, docs and marketing teams) manage what agents know and do, without touching code. Developers own the agent. With [Insights](https://www.sanity.io/docs/context/insights?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template), you can see what agents were asked, how well they answered, and where your content fell short.
 - **Knowledge governance.** You decide what each agent can see. Its endpoint serves only the Knowledge Bases or dataset you choose, through an organization token with read-only access, so the agent can never change your content.
 
 ## What can customers ask?
@@ -29,7 +29,7 @@ Anything your content covers: return and shipping policies, warranties, product 
 
 ## What you need
 
-- **A Sanity Context MCP endpoint.** Create one in the Context app in the Sanity Dashboard, from Knowledge Bases or from a dataset, and copy its URL from the endpoint's page. New to Sanity? [Get started](https://sanity.io/get-started?ref=context).
+- **A Sanity Context MCP endpoint.** Create one in the Context app in the Sanity Dashboard, from Knowledge Bases or from a dataset, and copy its URL from the endpoint's page. New to Sanity? [Get started](https://www.sanity.io/get-started?ref=eve-support-template&utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template).
 
   Or set it up from the Sanity CLI (after `npx sanity@latest login`):
 
@@ -56,7 +56,7 @@ vercel.ts                deploys the web chat and the agent as one project
 ```
 
 - **Web chat** (`apps/web/`): eve's Next.js chat. Each conversation gets its own URL, and replies stream in as the agent works.
-- **Context MCP** (`agent/extensions/sanity-context.ts`): [`@sanity/context-eve`](https://www.npmjs.com/package/@sanity/context-eve) connects to your endpoint and gets its tools on every run, so changes to its sources reach the agent without a redeploy. With Knowledge Bases, the agent gets `knowledge_base_search` and `knowledge_base_read`. With a dataset, it gets `groq_query`, `schema_explorer` and `array_field_reader`. The same code works with either.
+- **Context MCP** (`agent/extensions/sanity-context.ts`): [`@sanity/context-eve`](https://www.npmjs.com/package/@sanity/context-eve) connects to your endpoint and gets its tools on every run, so changes to its sources reach the agent without a redeploy. With Knowledge Bases, the agent gets `kb_search`, `kb_read` and `kb_read_source`. With a dataset, it gets `groq_query`, `schema_explorer` and `array_field_reader`. The same code works with either.
 - **Initial context:** once per conversation, the extension loads your Knowledge Base outline (or dataset schema) and the endpoint's Instructions into the system prompt, so the agent knows what your content covers before its first lookup. If that load fails, the agent calls the `initial_context` tool instead.
 - **Support rules** (`agent/instructions.md`): look things up before answering, say so when the content doesn't cover a question, and point the customer to your support team.
 
@@ -99,9 +99,9 @@ Ask something your content covers, such as a return policy or a product detail. 
 
 ## Learn more
 
-- [Sanity Context](https://go.sanity.io/3EyUUqH) and [Knowledge Bases](https://www.sanity.io/docs/ai/sanity-context-knowledge-bases)
-- [Connect Sanity Context with Vercel eve](https://www.sanity.io/docs/context/connect-vercel-eve)
-- [Add insights to Sanity Context](https://www.sanity.io/docs/ai/sanity-context-insights)
+- [Sanity Context](https://go.sanity.io/3EyUUqH) and [Knowledge Bases](https://www.sanity.io/docs/ai/sanity-context-knowledge-bases?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template)
+- [Connect Sanity Context with Vercel eve](https://www.sanity.io/docs/context/connect-vercel-eve?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template)
+- [Add insights to Sanity Context](https://www.sanity.io/docs/ai/sanity-context-insights?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template)
 - [eve documentation](https://eve.dev/docs) and [eve Next.js chat](https://eve.dev/docs/guides/frontend/nextjs)
 
 ## License
