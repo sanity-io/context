@@ -29,7 +29,7 @@
   },
   "prettier": "@sanity/prettier-config",
   "devDependencies": {
-    "@anthropic-ai/sdk": "^0.78.0",
+    "@anthropic-ai/sdk": "^1.0.0",
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
     "@portabletext/markdown": "^1.5.0",
