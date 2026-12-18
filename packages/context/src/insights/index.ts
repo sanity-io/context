@@ -1,3 +1,12 @@
+/**
+ * `@sanity/context/insights`
+ *
+ * Lower-level Insights APIs for custom workflows: list conversations that need
+ * classification, classify them with your own AI SDK model, and read content gaps
+ * found in earlier runs.
+ *
+ * @module insights
+ */
 export type {
   ClassificationResult,
   ClassifyConversationOptions,
