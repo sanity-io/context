@@ -1,0 +1,24 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "@sanity/context",
+  "entryPoints": ["src/insights/index.ts", "src/integrations/ai-sdk/index.ts"],
+  "tsconfig": "./tsconfig.dist.json",
+  "json": "./docs/typedoc.json",
+  "html": "./docs/html",
+  "readme": "none",
+  "includeVersion": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "excludeInternal": true,
+  "excludeExternals": true,
+  "treatWarningsAsErrors": true,
+  "intentionallyNotExported": [
+    "TranscriptMessage",
+    "OnStartEvent",
+    "OnStepEndEvent",
+    "OnFinishEvent",
+    "OtherOperationEvent"
+  ],
+  "navigation": {"includeCategories": true, "includeFolders": false},
+  "validation": {"notExported": true, "invalidLink": true, "notDocumented": false}
+}

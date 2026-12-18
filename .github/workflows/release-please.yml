@@ -21,6 +21,9 @@ jobs:
       id-token: write # to enable use of OIDC for npm provenance
       # permissions for pushing commits and opening PRs are handled by the `generate-token` step
     runs-on: ubuntu-latest
+    outputs:
+      context_release_created: ${{ steps.release.outputs['packages/context--release_created'] }}
+      context_version: ${{ steps.release.outputs['packages/context--version'] }}
     steps:
       - uses: actions/create-github-app-token@v2
         id: generate-token
@@ -82,3 +85,16 @@ jobs:
           CHANGELOG_SANITY_WRITE_TOKEN: ${{ secrets.CHANGELOG_SANITY_WRITE_TOKEN }}
           CHANGELOG_ANTHROPIC_API_KEY: ${{ secrets.CHANGELOG_ANTHROPIC_API_KEY }}
           CHANGELOG_STUDIO_BASE_URL: ${{ vars.CHANGELOG_STUDIO_BASE_URL }}
+
+  # Upload the API reference for the @sanity/context version just published.
+  # Needs the release-please job to succeed, so a failed npm publish skips it.
+  upload-typedoc:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.context_release_created == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/typedoc.yml
+    with:
+      version: ${{ needs.release-please.outputs.context_version }}
+    secrets:
+      SANITY_DOCS_API_TOKEN: ${{ secrets.SANITY_DOCS_API_TOKEN }}

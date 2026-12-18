@@ -48,6 +48,7 @@
     "check:lint:fix": "eslint . --fix",
     "check:types": "tsc --noEmit",
     "dev": "pkg-utils watch",
+    "docs": "typedoc --options typedoc.json",
     "test": "vitest run --typecheck",
     "test:unit": "vitest --typecheck",
     "test:unit:coverage": "vitest run --coverage"
@@ -61,6 +62,7 @@
     "@vitest/coverage-v8": "^4.1.11",
     "ai": "catalog:",
     "ai-v7": "npm:ai@^7",
+    "typedoc": "^0.28.20",
     "typescript": "catalog:",
     "vitest": "^4.1.11",
     "zod": "catalog:"
