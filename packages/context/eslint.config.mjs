@@ -1,3 +1,4 @@
 import config from '@repo/eslint-config'
 
-export default config
+// `docs/` holds generated TypeDoc output (`pnpm docs`).
+export default [{ignores: ['docs/']}, ...config]

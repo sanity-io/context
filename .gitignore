@@ -129,3 +129,6 @@ dist
 .pnpm-store
 # Harness run output
 packages/@repo/harness/captures/
+
+# Generated TypeDoc output (`pnpm --filter @sanity/context docs`)
+packages/context/docs/

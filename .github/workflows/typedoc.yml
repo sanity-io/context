@@ -1,0 +1,101 @@
+name: TypeDoc
+
+# Generates TypeDoc JSON for @sanity/context and uploads it to the Sanity API
+# reference site (project 3do82whm, dataset next), where it is matched to the
+# `apiPlatform` document whose `npmName` is `@sanity/context`.
+#
+# - Pull requests: generate only, so a TypeDoc warning fails the PR. The HTML
+#   output is attached as an artifact for previewing.
+# - Release Please: release-please.yml calls this workflow after npm publish
+#   succeeds, so only versions that reached npm get uploaded.
+# - Manual run: re-uploads the version in package.json, from main or a
+#   context-v* release tag.
+#   Uploading a version that already exists replaces its JSON.
+
+on:
+  pull_request:
+    paths:
+      - packages/context/**
+      - pnpm-lock.yaml
+      - .github/workflows/typedoc.yml
+  workflow_call:
+    inputs:
+      version:
+        description: The @sanity/context version that was just published
+        required: true
+        type: string
+    secrets:
+      SANITY_DOCS_API_TOKEN:
+        required: true
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the generated TypeDoc JSON at the package.json version
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  typedoc:
+    timeout-minutes: 15
+    name: Generate TypeDoc
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22.22.2"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # typedoc.json sets treatWarningsAsErrors, so this fails on any warning.
+      - name: Generate TypeDoc
+        run: pnpm --filter @sanity/context run docs
+
+      - name: Upload HTML preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: typedoc-html-pr-${{ github.event.pull_request.number }}
+          path: packages/context/docs/html
+          retention-days: 7
+
+      - name: Resolve version
+        if: github.event_name != 'pull_request' && (inputs.version != '' || inputs.upload)
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          # Manual uploads document released code only: main or a release tag.
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$GITHUB_REF" != "refs/heads/main" && "$GITHUB_REF" != refs/tags/context-v* ]]; then
+            echo "::error::Manual uploads must run from main or a context-v* release tag."
+            exit 1
+          fi
+          VERSION="${INPUT_VERSION:-$(jq -r .version packages/context/package.json)}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Uploading TypeDoc for @sanity/context $VERSION"
+
+      # Pinned by SHA: reference-api-typedoc publishes no tags, so the README's
+      # `@latest` does not resolve.
+      - name: Upload TypeDoc to the API reference
+        if: steps.version.outputs.version != ''
+        uses: sanity-io/reference-api-typedoc/.github/actions/typedoc-upload@97ebb173133d72a787da3e7f3f31b2b60d4edf5a
+        with:
+          packageName: "@sanity/context"
+          version: ${{ steps.version.outputs.version }}
+          typedocJsonPath: packages/context/docs/typedoc.json
+        env:
+          SANITY_DOCS_API_TOKEN: ${{ secrets.SANITY_DOCS_API_TOKEN }}
