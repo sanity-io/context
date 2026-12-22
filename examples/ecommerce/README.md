@@ -9,6 +9,8 @@ A complete e-commerce demo with AI shopping assistant powered by Sanity Context 
 
 ## Setup
 
+The studio runs Sanity Studio v7, which needs Node.js 22.21 or later.
+
 1. Copy `.env.example` to `.env` and fill in your credentials
 2. Install dependencies: `pnpm install`
 3. Deploy the schema: `pnpm --dir studio exec dotenv -e ../.env -- sanity schema deploy`
