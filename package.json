@@ -32,7 +32,7 @@
     "@anthropic-ai/sdk": "^0.78.0",
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
-    "@portabletext/markdown": "^1.5.0",
+    "@portabletext/markdown": "^2.0.0",
     "@sanity/client": "catalog:",
     "@sanity/id-utils": "^1.1.0",
     "@sanity/prettier-config": "^3.0.0",
