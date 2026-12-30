@@ -4,11 +4,7 @@ A customer support agent that answers questions from your own content in [Sanity
 
 ## Why we built this
 
-Support agents should answer the way your support team would: from the policies, product details and help articles your company maintains, not from what a model remembers. Sanity Context organizes your Sanity datasets, website and files into Knowledge Bases, flags conflicting sources for your team to resolve, and serves them to agents through a read-only MCP endpoint.
-
-- **Answers from verified content.** Your sources are organized ahead of time, so the agent goes straight to the right entry and reads only what it needs.
-- **Content teams manage what the agent knows.** Support, docs and marketing teams update the Knowledge Base and the endpoint's Instructions in the Context app, without touching code. With [Insights](https://www.sanity.io/docs/context/insights?utm_source=partner&utm_medium=referral&utm_campaign=mastra-sanity-context&utm_content=template), they can see what customers asked and where the content fell short.
-- **You decide what the agent can see.** The endpoint serves only the Knowledge Bases or dataset you choose, through a read-only organization token, so the agent can't change your content.
+Support agents should answer from the policies, product details and help articles your company maintains, not from what a model remembers. This template connects a Mastra agent to that content through a Sanity Context MCP endpoint: Sanity Context serves the content your team keeps up to date, and Mastra supplies the agent, memory and Studio.
 
 ## Demo
 
@@ -51,19 +47,19 @@ Adjust the topics to match your content.
 ## How it works
 
 - `src/mastra/agents/support-agent.ts` connects to your endpoint with `MCPClient`, using the organization token as a Bearer header, and gets the endpoint's tools on every run.
-- With a Knowledge Base endpoint, the agent gets `kb_search`, `kb_read` and `kb_read_source`. With an endpoint that serves a Sanity dataset, it gets `groq_query`, `schema_explorer` and `array_field_reader`. The same code works with both.
-- Before each run, the agent adds the endpoint's initial context to its instructions: the Knowledge Base outline (or dataset schema) and the Instructions your team set in the Context app. It keeps a copy for five minutes. If the initial context can't be fetched, the agent keeps the `initial_context` tool and can fetch it itself.
+- The endpoint decides which tools the agent gets, so the same code works with a Knowledge Base or a Sanity dataset.
+- Before each run, the agent adds the endpoint's initial context to its instructions: the Knowledge Base outline (or dataset schema) and the Instructions your team set in the Context app. It keeps a copy for five minutes. If that fetch fails, the agent fetches the initial context itself.
 
 For the setup step by step, see [Connect Sanity Context with Mastra](https://www.sanity.io/docs/context/connect-mastra?utm_source=partner&utm_medium=referral&utm_campaign=mastra-sanity-context&utm_content=template).
 
+This example doesn't record conversations, so they won't appear in [Insights](https://www.sanity.io/docs/context/insights?utm_source=partner&utm_medium=referral&utm_campaign=mastra-sanity-context&utm_content=template). Recording needs an organization token with Context Editor access or higher.
+
 ## Connection errors
 
-- `Set SANITY_CONTEXT_MCP_URL and SANITY_ORGANIZATION_TOKEN in .env`: add both values to `.env` and restart the dev server.
-- `Could not connect to Sanity Context` with a 401: the token is invalid or belongs to another organization. Check the organization ID in the endpoint URL too.
-- `Could not connect to Sanity Context` with a 403: use an organization token with Context set to Viewer, not a project token.
+See [Troubleshoot common errors](https://www.sanity.io/docs/context/connect-mastra?utm_source=partner&utm_medium=referral&utm_campaign=mastra-sanity-context&utm_content=template#errors-heading).
 
 ## About Mastra templates
 
-This partnership template was contributed by Sanity to show how Mastra agents can answer customer support questions from a company's own content with Sanity Context. Partnership templates live in their own repositories.
+This partnership template was contributed by Sanity to show how Mastra agents can answer customer support questions from a company's own content with Sanity Context.
 
 [Want to contribute?](./CONTRIBUTING.md)
