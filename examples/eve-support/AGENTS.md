@@ -58,10 +58,10 @@ Run the validation the task requests. When it does not establish the behavior yo
 
 The agent answers from a Sanity Context MCP endpoint. Keep these parts working when you change it:
 
-- `agent/extensions/sanity-context.ts` mounts `@sanity/context-eve` on `SANITY_CONTEXT_MCP_URL` with `SANITY_ORGANIZATION_TOKEN`. The extension connects over the Context MCP, loads the endpoint's initial context into the system prompt and keeps the `initial_context` tool as a fallback. Don't replace it with a hand-written connection or your own MCP requests.
+- `agent/extensions/sanity-context.ts` mounts `@sanity/context-eve` on `SANITY_CONTEXT_MCP_URL` with `SANITY_ORGANIZATION_TOKEN`. The extension connects over the Context MCP, loads the endpoint's initial context into the system prompt and lets the agent fetch the initial context itself as a fallback. Don't replace it with a hand-written connection or your own MCP requests.
 - `agent/instructions.md` holds the support rules. If the token is rejected, the run doesn't fail; the rules tell the agent to say it can't look things up instead of answering from memory.
 - `agent/agent.ts` sets `defaultTools: false` so the agent answers only from Sanity. Turn it on only if the use case needs shell, file or web tools.
-- The token must be an organization token with the Context permission. Project tokens are refused with `403 contextGrantRequired`.
+- The token must be an organization token with the Context permission.
 - To change what the agent knows, change the endpoint in the Sanity Context app (its source, or its Instructions field), not this code.
 - `apps/web/` is eve's generated Next.js web chat. Visitor-facing copy (title, subtitle, starter questions) is in `apps/web/app/support-config.ts`. `vercel.ts` deploys the web chat and the agent as one project.
 - `agent/channels/eve.ts` ends with `none()`, so the chat is public. Keep it only while the endpoint serves public content, and recommend a Vercel Firewall rate limit and an AI Gateway spend limit. Replace it with an auth provider for a private chat.

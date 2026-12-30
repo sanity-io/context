@@ -2,7 +2,7 @@
 
 A customer support agent for your website, built with [eve](https://eve.dev) and [Sanity Context](https://go.sanity.io/3EyUUqH). Visitors ask questions in a web chat, and the agent answers from your own content instead of guessing.
 
-**Content is Context.** Sanity Context gives your teams a collaborative, governed environment to provide agents with the right facts from all your content, so agents always answer the way they should. Point it at your Sanity datasets, website and files, and Context organizes them into a Knowledge Base and flags conflicts for your team to resolve. This agent connects through a Context MCP endpoint with the [`@sanity/context-eve`](https://www.npmjs.com/package/@sanity/context-eve) extension and reads only what it needs.
+Sanity Context serves your content to agents through an MCP endpoint. This agent connects to it with the [`@sanity/context-eve`](https://www.npmjs.com/package/@sanity/context-eve) extension.
 
 ## Deploy
 
@@ -10,38 +10,19 @@ A customer support agent for your website, built with [eve](https://eve.dev) and
 
 Deploy copies this example into a new repo, asks for your Context endpoint URL and token, and deploys the web chat and the agent as one Vercel project. Model calls go through the Vercel AI Gateway, authenticated by your project, so you don't need a model API key.
 
-## Why Sanity Context
-
-- **Better-performing context.** Agents get accurate facts your team has verified. Your sources are organized ahead of time, so the agent goes straight to the right answer and reads only what it needs.
-- **The easiest way to manage agent performance.** The people who own the knowledge, voice and tone (support, docs and marketing teams) manage what agents know and do, without touching code. Developers own the agent. With [Insights](https://www.sanity.io/docs/context/insights?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template), you can see what agents were asked, how well they answered, and where your content fell short.
-- **Knowledge governance.** You decide what each agent can see. Its endpoint serves only the Knowledge Bases or dataset you choose, through an organization token with read-only access, so the agent can never change your content.
-
 ## What can customers ask?
 
 Anything your content covers: return and shipping policies, warranties, product details, how-to articles. When your content doesn't cover a question, the agent says so and points the customer to your support team, instead of making something up.
-
-## Which Sanity template should I use?
-
-| You want                                                                           | Template                                                                  |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| A customer-facing agent that answers from your content                             | **eve Sanity Context Agent** (this one)                                   |
-| A Slack copilot for your team that queries and edits content, schemas and releases | [eve Sanity Copilot](https://vercel.com/templates/eve/eve-sanity-copilot) |
 
 ## What you need
 
 - **A Sanity Context MCP endpoint.** Create one in the Context app in the Sanity Dashboard, from Knowledge Bases or from a dataset, and copy its URL from the endpoint's page. New to Sanity? [Get started](https://www.sanity.io/get-started?ref=eve-support-template&utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template).
 
-  Or set it up from the Sanity CLI (after `npx sanity@latest login`):
-
-  ```bash
-  npx sanity@latest context create --organization <organization-id> --title "Support"   # prints the Knowledge Base ID
-  npx sanity@latest context sources create <knowledge-base-id> --file ./returns-policy.pdf   # or --url, or --sanity-project-id/--sanity-dataset-id/--query
-  npx sanity@latest context build <knowledge-base-id> --watch
-  npx sanity@latest context mcp create support --title "Support" --organization <organization-id> --knowledge-base <knowledge-base-id>   # prints the URL
-  npx sanity@latest context mcp status support --organization <organization-id>
-  ```
+  You can also set it up with the [Sanity CLI](https://www.sanity.io/docs/cli-reference/cli-context?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template).
 
 - **An organization API token with the Context permission.** Create it in Manage under your organization's API > Tokens, and give it Context with the Viewer role. Project tokens don't work.
+
+Set both as environment variables. Set `SANITY_CONTEXT_MCP_URL` in the build environment too.
 
 ## How it works
 
@@ -56,9 +37,11 @@ vercel.ts                deploys the web chat and the agent as one project
 ```
 
 - **Web chat** (`apps/web/`): eve's Next.js chat. Each conversation gets its own URL, and replies stream in as the agent works.
-- **Context MCP** (`agent/extensions/sanity-context.ts`): [`@sanity/context-eve`](https://www.npmjs.com/package/@sanity/context-eve) connects to your endpoint and gets its tools on every run, so changes to its sources reach the agent without a redeploy. With Knowledge Bases, the agent gets `kb_search`, `kb_read` and `kb_read_source`. With a dataset, it gets `groq_query`, `schema_explorer` and `array_field_reader`. The same code works with either.
-- **Initial context:** once per conversation, the extension loads your Knowledge Base outline (or dataset schema) and the endpoint's Instructions into the system prompt, so the agent knows what your content covers before its first lookup. If that load fails, the agent calls the `initial_context` tool instead.
+- **Context MCP** (`agent/extensions/sanity-context.ts`): [`@sanity/context-eve`](https://www.npmjs.com/package/@sanity/context-eve) connects to your endpoint and gets its tools on every run, so changes to its sources reach the agent without a redeploy. The endpoint decides which tools the agent gets.
+- **Initial context:** once per conversation, the extension loads your Knowledge Base outline (or dataset schema) and the endpoint's Instructions into the system prompt, so the agent knows what your content covers before its first lookup. If that load fails, the agent fetches the initial context itself.
 - **Support rules** (`agent/instructions.md`): look things up before answering, say so when the content doesn't cover a question, and point the customer to your support team.
+
+This example doesn't record conversations, so they won't appear in [Insights](https://www.sanity.io/docs/context/insights?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template). Recording needs an organization token with Context Editor access or higher.
 
 ## Make it yours
 
@@ -89,19 +72,16 @@ Ask something your content covers, such as a return policy or a product detail. 
 
 ## Evals
 
-`evals/smoke.eval.ts` checks that the agent reaches Sanity Context and answers without a failed tool call. `evals/not-covered.eval.ts` checks that it says so when your content doesn't cover a question. Run them with `npm run eval`. Add your own cases next to them: real customer questions with the answer you expect.
+`evals/smoke.eval.ts` checks that the agent reaches Sanity Context and answers without a failed tool call. Run it with `npm run eval`. Add your own cases next to it: real customer questions with the answer you expect.
 
 ## Troubleshooting
 
-- `Invalid extension config: url: Sanity Context needs an https URL` when eve builds or starts: `SANITY_CONTEXT_MCP_URL` is missing or isn't a full https URL. Set it in the build environment too.
-- `Invalid extension config: token: ...`: `SANITY_ORGANIZATION_TOKEN` is missing.
-- The agent says it can't look things up: the endpoint rejected the token. A 401 means it's invalid or belongs to another organization (check the organization ID in the URL too). A 403 with `contextGrantRequired` or `knowledgeBaseAccessDenied` means it isn't an organization token with the Context permission.
+If the agent says it can't look things up, check that `SANITY_ORGANIZATION_TOKEN` is an organization token with Context Viewer, not a project token. For other errors, see [Connect Sanity Context with Vercel eve](https://www.sanity.io/docs/context/connect-vercel-eve?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template).
 
 ## Learn more
 
-- [Sanity Context](https://go.sanity.io/3EyUUqH) and [Knowledge Bases](https://www.sanity.io/docs/ai/sanity-context-knowledge-bases?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template)
+- [Sanity Context](https://go.sanity.io/3EyUUqH) and [Knowledge Bases](https://www.sanity.io/docs/context/knowledge-bases?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template)
 - [Connect Sanity Context with Vercel eve](https://www.sanity.io/docs/context/connect-vercel-eve?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template)
-- [Add insights to Sanity Context](https://www.sanity.io/docs/ai/sanity-context-insights?utm_source=partner&utm_medium=referral&utm_campaign=vercel-sanity-context&utm_content=template)
 - [eve documentation](https://eve.dev/docs) and [eve Next.js chat](https://eve.dev/docs/guides/frontend/nextjs)
 
 ## License
