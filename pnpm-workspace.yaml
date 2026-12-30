@@ -1,6 +1,8 @@
 packages:
   - packages/**/*
   - examples/**/*
+  - '!examples/mastra-support'
+  - '!examples/mastra-support/**'
   - '!packages/@repo/harness/captures/**'
 
 catalog:

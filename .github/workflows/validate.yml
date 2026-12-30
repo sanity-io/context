@@ -60,3 +60,31 @@ jobs:
 
       - name: Build
         run: pnpm --filter @sanity/context-eve build
+
+  build-mastra-support:
+    timeout-minutes: 15
+    # The mastra-support example is a standalone Mastra template with its own
+    # npm lockfile, so it installs and builds on its own.
+    name: Build mastra-support example
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/mastra-support
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: "npm"
+          cache-dependency-path: examples/mastra-support/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
